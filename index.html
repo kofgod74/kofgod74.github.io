@@ -1,0 +1,1354 @@
+
+<!DOCTYPE html>
+<!-- saved from url=(0080)file:///Users/caleb/Downloads/%E1%84%89%E1%85%AE%E1%84%8C%E1%85%A5%E1%86%BC.html -->
+<html lang="ko"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caleb's Doing 대시보드</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #fdfbf7;
+            --card-bg: #ffffff;
+            --primary-color: #2b579a;
+            --accent-a: #e53e3e;
+            --accent-b: #dd6b20;
+            --accent-c: #38a169;
+            --text-color: #3e3a36;
+            --border-color: #ebdcd0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 26px;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+        }
+
+        .notion-sync-btn {
+            background-color: #3e3a36;
+            color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .notion-sync-btn:hover { background-color: #2b2825; }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            width: 100%;
+        }
+
+        .panel {
+            background: var(--card-bg);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.04);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .panel-header {
+            padding: 12px 15px;
+            font-size: 15px;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-body {
+            padding: 15px;
+            flex: 1;
+        }
+
+        .panel-ga { grid-column: span 2; border-top: 4px solid #4a5568; }
+        .panel-ga .panel-header { background-color: #4a5568; }
+
+        .panel-ba { grid-column: span 1; border-top: 4px solid #2d3748; }
+        .panel-ba .panel-header { background-color: #2d3748; }
+
+        .panel-na { grid-column: 1; border-top: 4px solid #e53e3e; }
+        .panel-na .panel-header { background-color: #e53e3e; }
+
+        .panel-da { grid-column: 2; border-top: 4px solid #dd6b20; }
+        .panel-da .panel-header { background-color: #dd6b20; }
+
+        .panel-ra { grid-column: 3; border-top: 4px solid #38a169; }
+        .panel-ra .panel-header { background-color: #38a169; }
+
+        .panel-ma { grid-column: span 3; border-top: 4px solid #2b579a; }
+        .panel-ma .panel-header { background-color: #2b579a; }
+        .panel-ma .panel-body { overflow: visible; }
+
+        .input-box {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .input-box input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: #fffdfa;
+        }
+        .input-box button {
+            background-color: #7c6d5d;
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        th {
+            background-color: #fdfaf2;
+            font-weight: bold;
+            padding: 8px 6px;
+            border-bottom: 2px solid var(--border-color);
+            text-align: left;
+            color: #5a524b;
+        }
+        td {
+            padding: 8px 6px;
+            border-bottom: 1px solid #f9f5ef;
+            vertical-align: middle;
+        }
+
+        .inline-select, .inline-input {
+            width: 100%;
+            padding: 5px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 12px;
+            background-color: #fffdfa;
+        }
+
+        .task-row { cursor: grab; }
+        .task-row.dragging { opacity: 0.4; background-color: #f2ede4; }
+        .task-row.completed { background-color: #fcfbfa; color: #b5aeaf; text-decoration: line-through; }
+
+        .rank-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            background: #f2ede4;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 11px;
+            color: #5a524b;
+        }
+
+        /* 3. 바 항목 - 스크롤 제거 후 내부 내용에 맞춰 자동 확장되도록 최적화 */
+        .ba-columns-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            height: auto; /* 고정 높이 제거하여 전부 보여주도록 수정 */
+            overflow-y: visible; /* 스크롤바 삭제 */
+        }
+        .ba-column {
+            background-color: #fffdfa;
+            border: 1px solid #ebdcd0;
+            border-radius: 4px;
+            padding: 8px;
+        }
+        .ba-column-title {
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid #ebdcd0;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .ba-column:nth-child(1) .ba-column-title { color: var(--accent-a); }
+        .ba-column:nth-child(2) .ba-column-title { color: var(--accent-b); }
+        .ba-column:nth-child(3) .ba-column-title { color: var(--accent-c); }
+
+        .ba-item {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 6px;
+            margin-bottom: 4px;
+            background: #ffffff;
+            border: 1px solid #ebdcd0;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .ba-badge {
+            font-size: 10px;
+            padding: 1px 4px;
+            border-radius: 3px;
+            color: white;
+            font-weight: bold;
+        }
+        .ba-badge.A { background-color: var(--accent-a); }
+        .ba-badge.B { background-color: var(--accent-b); }
+        .ba-badge.C { background-color: var(--accent-c); }
+        .ba-empty { font-size: 11px; color: #bbb; text-align: center; padding-top: 15px; font-style: italic; }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            border-top: 1px solid var(--border-color);
+            border-left: 1px solid var(--border-color);
+        }
+        .calendar-day-head {
+            background-color: #fdfaf2;
+            text-align: center;
+            font-weight: bold;
+            padding: 8px 0;
+            font-size: 13px;
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            color: #5a524b;
+        }
+        .calendar-day-head:nth-child(7n+1) { color: #b83838; }
+        .calendar-day-head:nth-child(7n) { color: #386cb8; }
+
+        .calendar-cell {
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: 8px;
+            background: white;
+            min-height: 140px; 
+            vertical-align: top;
+        }
+        .calendar-cell.other-month { background-color: #fbf9f5; color: #ccc; }
+
+        .day-number-box {
+            display: flex;
+            margin-bottom: 6px;
+        }
+        .day-number { font-size: 12px; font-weight: bold; }
+
+        .today-active {
+            background-color: #b85a38;
+            color: white !important;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            text-align: center;
+            line-height: 22px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .calendar-task-item {
+            font-size: 11px;
+            padding: 3px 6px;
+            margin-bottom: 4px;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            border: 1px solid #ebdcd0;
+        }
+        .calendar-task-item.A { background-color: #fdf5f2; color: #6e2e14; border-left: 3px solid var(--accent-a); }
+        .calendar-task-item.B { background-color: #f6fdf2; color: #2a3b11; border-left: 3px solid var(--accent-b); }
+        .calendar-task-item.C { background-color: #fdf9f2; color: #6b4315; border-left: 3px solid var(--accent-c); }
+        .calendar-task-item.completed { text-decoration: line-through; opacity: 0.5; background: #faf8f5; color: #bbb; }
+
+        /* 수정/삭제 버튼 제어 컨테이너 (나란히 배치) */
+        .action-cell {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px; /* 나란히 쉽게 누르도록 마진 간격 제공 */
+        }
+
+        .btn-edit {
+            border: none;
+            background: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            font-size: 13px;
+            padding: 4px;
+        }
+        .btn-edit:hover { color: #8a3d21; }
+
+        .btn-delete {
+            border: none;
+            background: none;
+            color: #b83838;
+            cursor: pointer;
+            font-size: 13px;
+            padding: 4px;
+        }
+        .btn-delete:hover { color: #912727; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.4);
+            justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            width: 480px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            border: 1px solid var(--border-color);
+        }
+        .modal-header {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            color: var(--primary-color);
+        }
+        .modal-body label {
+            display: block;
+            margin-top: 12px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #5a524b;
+        }
+        .modal-body input, .modal-body select, .modal-body textarea {
+            width: 100%; padding: 8px; margin-top: 4px;
+            border: 1px solid var(--border-color); border-radius: 4px; font-size: 13px;
+            background-color: #fffdfa;
+        }
+
+        .accordion-item {
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+        .accordion-header {
+            background-color: #fdfaf2;
+            padding: 10px 12px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            color: #5a524b;
+        }
+        .accordion-header:hover { background-color: #f6f0e2; }
+        .accordion-content {
+            padding: 12px;
+            font-size: 12.5px;
+            line-height: 1.6;
+            background: #fff;
+            display: none;
+        }
+        .accordion-item.active .accordion-content { display: block; }
+        .accordion-item.active .accordion-header { border-bottom: 1px solid var(--border-color); background-color: #f2ede4; }
+        
+        .modal-footer {
+            margin-top: 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        .modal-footer button {
+            padding: 7px 16px; border-radius: 4px; border: none; cursor: pointer; font-weight: bold; font-size: 13px;
+        }
+        .btn-save { background-color: var(--primary-color); color: white; }
+        .btn-close { background-color: #7c6d5d; color: white; }
+    
+        /* 패스워드 잠금 화면 스타일 */
+        #lock-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #fdfbf7;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 99999;
+            font-family: 'Pretendard', sans-serif;
+        }
+        .lock-box {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(184, 90, 56, 0.1);
+            border: 1px solid #ebdcd0;
+            text-align: center;
+            max-width: 360px; width: 90%;
+        }
+        .lock-box h2 {
+            font-size: 18px; color: #3e3a36; margin-bottom: 15px; font-weight: 700;
+        }
+        .lock-box input {
+            width: 100%; padding: 12px; font-size: 16px; text-align: center;
+            border: 1px solid #ebdcd0; border-radius: 6px; margin-bottom: 15px;
+            outline: none; background: #fdfbf7;
+        }
+        .lock-box input:focus {
+            border-color: #b85a38;
+        }
+        .lock-box button {
+            width: 100%; padding: 12px; font-size: 14px; font-weight: bold;
+            background-color: #b85a38; color: white; border: none; border-radius: 6px;
+            cursor: pointer; transition: background 0.2s;
+        }
+        .lock-box button:hover {
+            background-color: #9c4527;
+        }
+        .error-msg {
+            color: #d9534f; font-size: 12px; margin-top: -10px; margin-bottom: 10px; display: none;
+        }
+
+    </style>
+</head>
+<body>
+    <!-- 패스워드 잠금 화면 오버레이 -->
+    <div id="lock-screen">
+        <div class="lock-box">
+            <h2><i class="fa-solid fa-lock" style="color: #b85a38; margin-right: 6px;"></i> Caleb's Dashboard 잠금</h2>
+            <p style="font-size: 13px; color: #666; margin-bottom: 15px;">보안을 위해 패스워드를 입력해 주세요.</p>
+            <input type="password" id="dashboard-password" placeholder="패스워드 입력" onkeydown="if(event.key==='Enter') checkPassword()">
+            <div id="lock-error" class="error-msg">패스워드가 일치하지 않습니다.</div>
+            <button onclick="checkPassword()">확인</button>
+        </div>
+    </div>
+
+
+        <header>
+        <h1><i class="fa-solid fa-square-check"></i> Caleb's Doing 대시보드</h1>
+    </header>
+
+    <div class="dashboard-grid">
+        
+        <!-- <가> 해야 할 일 수집함 방 (항목 이름 반영: 내용, 우선순위, 메모) -->
+        <div class="panel panel-ga">
+            <div class="panel-header">
+                <span><i class="fa-solid fa-list-check"></i> &lt;가&gt; 해야 할 일 (Inbox 수집함)</span>
+            </div>
+            <div class="panel-body">
+                <div class="input-box">
+                    <input type="text" id="ga-input-content" placeholder="새로운 할 일을 무작위로 입력 후 엔터나 추가 버튼을 누르세요...">
+                    <button onclick="addTaskGa()">추가</button>
+                </div>
+                <div style="max-height: 140px; overflow-y: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 50%;">내용</th>
+                                <th style="width: 30%;">메모</th>
+                                <th style="width: 20%;">우선순위</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ga-table-body"><tr><td colspan="3" style="text-align:center; color:#bbb; padding:12px;">수집함이 비어있습니다.</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- <바> 진행 현황 (스크롤 제거 완료) -->
+        <div class="panel panel-ba">
+            <div class="panel-header">
+                <span><i class="fa-solid fa-chart-simple"></i> &lt;바&gt; 진행 현황 <span style="font-size:11px; font-weight:normal; opacity:0.8;">(완료 제외 / 날짜지정 기준)</span></span>
+            </div>
+            <div class="panel-body">
+                <div class="ba-columns-container">
+                    <div class="ba-column">
+                        <div class="ba-column-title"><i class="fa-solid fa-circle" style="font-size:9px;"></i> A 우선순위</div>
+                        <div id="ba-column-A"><div class="ba-item"><span class="ba-badge A">A1</span> <span>정리파일</span></div><div class="ba-item"><span class="ba-badge A">A2</span> <span>추가</span></div><div class="ba-item"><span class="ba-badge A">A5</span> <span>할일 정리</span></div><div class="ba-item"><span class="ba-badge A">A6</span> <span>내용 분별</span></div></div>
+                    </div>
+                    <div class="ba-column">
+                        <div class="ba-column-title"><i class="fa-solid fa-circle" style="font-size:9px;"></i> B 우선순위</div>
+                        <div id="ba-column-B"><div class="ba-item"><span class="ba-badge B">B2</span> <span>항목</span></div><div class="ba-item"><span class="ba-badge B">B3</span> <span>정리</span></div><div class="ba-item"><span class="ba-badge B">B4</span> <span>추가목록</span></div></div>
+                    </div>
+                    <div class="ba-column">
+                        <div class="ba-column-title"><i class="fa-solid fa-circle" style="font-size:9px;"></i> C 우선순위</div>
+                        <div id="ba-column-C"><div class="ba-item"><span class="ba-badge C">C2</span> <span>설정 해결</span></div><div class="ba-item"><span class="ba-badge C">C3</span> <span>관리</span></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- <나> 우선순위 A (긴급 및 중요) -->
+        <div class="panel panel-na">
+            <div class="panel-header">
+                <span>&lt;나&gt; 우선순위 A (긴급 및 중요)</span>
+            </div>
+            <div class="panel-body">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 35px; text-align:center;">순위</th>
+                            <th>이름/메모</th>
+                            <th style="width: 90px;">실행일</th>
+                            <th style="width: 65px; text-align:center;">수정/삭제</th>
+                        </tr>
+                    </thead>
+                    <tbody id="na-table-body" ondragover="allowDrop(event)" ondrop="drop(event, &#39;A&#39;)"><tr class="task-row " data-id="1779785970910" draggable="true">
+                    <td style="text-align:center;"><span class="rank-badge">1</span></td>
+                    <td>
+                        <div style="font-weight:bold; font-size:12.5px;">정리파일</div>
+                        <div style="font-size:11px; color:#888; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">설정된 세부 메모 없음</div>
+                    </td>
+                    <td><input type="date" class="inline-input" style="padding:2px; font-size:11px;" value="2026-05-27" onchange="inlineUpdateDate(1779785970910, this.value)"></td>
+                    <!-- 수정과 삭제를 한 칸(action-cell) 안에서 나란히 배치하여 쉽게 선택하도록 최적화 -->
+                    <td style="text-align:center;">
+                        <div class="action-cell">
+                            <button class="btn-edit" onclick="openEditModal(1779785970910)" title="수정"><i class="fa-regular fa-pen-to-square"></i></button>
+                            <button class="btn-delete" onclick="deleteTask(1779785970910)" title="삭제"><i class="fa-regular fa-trash-can"></i></button>
+                        </div>
+                    </td>
+                </tr><tr class="task-row " data-id="1779785972436" draggable="true">
+                    <td style="text-align:center;"><span class="rank-badge">2</span></td>
+                    <td>
+                        <div style="font-weight:bold; font-size:12.5px;">추가</div>
+                        <div style="font-size:11px; color:#888; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">설정된 세부 메모 없음</div>
+                    </td>
+                    <td><input type="date" class="inline-input" style="padding:2px; font-size:11px;" value="2026-05-29" onchange="inlineUpdateDate(1779785972436, this.value)"></td>
+                    <!-- 수정과 삭제를 한 칸(action-cell) 안에서 나란히 배치하여 쉽게 선택하도록 최적화 -->
+                    <td style="text-align:center;">
+                        <div class="action-cell">
+                            <button class="btn-edit" onclick="openEditModal(1779785972436)" title="수정"><i class="fa-regular fa-pen-to-square"></i></button>
+                            <button class="btn-delete" onclick="deleteTask(1779785972436)" title="삭제"><i class="fa-regular fa-trash-can"></i></button>
+                        </div>
+                    </td>
+                </tr><tr class="task-row " data-id="1779785979369" draggable="true">
+                    <td style="text-align:center;"><span class="rank-badge">3</span></td>
+                    <td>
+                        <div style="font-weight:bold; font-size:12.5px;">확인</div>
+                        <div style="font-size:11px; color:#888; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">설정된 세부 메모 없음</div>
+                    </td>
+                    <td><input type="date" class="inline-input" style="padding:2px; font-size:11px;" value="" onchange="inlineUpdateDate(1779785979369, this.value)"></td>
+                    <!-- 수정과 삭제를 한 칸(action-cell) 안에서 나란히 배치하여 쉽게 선택하도록 최적화 -->
+                    <td style="text-align:center;">
+                        <div class="action-cell">
+                            <button class="btn-edit" onclick="openEditModal(1779785979369)" title="수정"><i class="fa-regular fa-pen-to-square"></i></button>
+                            <button class="btn-delete" onclick="deleteTask(1779785979369)" title="삭제"><i class="fa-regular fa-trash-can"></i></button>
+                        </div>
+                    </td>
+                </tr><tr class="task-row " data-id="1779785974714" draggable="true">
+                    <td style="text-align:center;"><span class="rank-badge">4</span></td>
+                    <td>
+                        <div style="font-weight:bold; font-size:12.5px;">정리</div>
+                        <div style="font-size:11px; color:#888; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">설정된 세부 메모 없음</div>
+                    </td>
+                    <td><input type="date" class="inline-input" style="padding:2px; font-size:11px;" value="" onchange="inlineUpdateDate(1779785974714, this.value)"></td>
+                    <!-- 수정과 삭제를 한 칸(action-cell) 안에서 나란히 배치하여 쉽게 선택하도록 최적화 -->
+                    <td style="text-align:center;">
+                        <div class="action-cell">
+                            <button class="btn-edit" onclick="openEditModal(1779785974714)" title="수정"><i class="fa-regular fa-pen-to-square"></i></button>
+                            <button class="btn-delete" onclick="deleteTask(1779785974714)" title="삭제"><i class="fa-regular fa-trash-can"></i></button>
+                        </div>
+                    </td>
+                </tr><tr class="task-row " data-id="1779786186199" draggable="true">
+                    <td style="text-align:center;"><span class="rank-badge">5</span></td>
+                    <td>
+                        <div style="font-weight:bold; font-size:12.5px;">할일 정리</div>
+                        <div style="font-size:11px; color:#888; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">설정된 세부 메모 없음</div>
+                    </td>
+                    <td><input type="date" class="inline-input" style="padding:2px; font-size:11px;" value="2026-05-26" onchange="inlineUpdateDate(1779786186199, this.value)"></td>
+                    <!-- 수정과 삭제를 한 칸(action-cell) 안에서 나란히 배치하여 쉽게 선택하도록 최적화 -->
+                    <td style="text-align:center;">
+                        <div class="action-cell">
+                            <button class="btn-edit" onclick="openEditModal(1779786186199)" title="수정"><i class="fa-regular fa-pen-to-square"></i></button>
+                            <button class="btn-delete" onclick="deleteTask(1779786186199)" title="삭제"><i class="fa-regular fa-trash-can"></i></button>
+                        </div>
+                    </td>
+                </tr><tr class="task-row " data-id="1779786194118" draggable="true">
+                    <td style="text-align:center;"><span class="rank-badge">6</span></td>
+                    <td>
+                        <div style="font-weight:bold; font-size:12.5px;">내용 분별</div>
+                        <div style="font-size:11px; color:#888; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">설정된 세부 메모 없음</div>
+                    </td>
+                    <td><input type="date" class="inline-input" style="padding:2px; font-size:11px;" value="2026-05-26" onchange="inlineUpdateDate(1779786194118, this.value)"></td>
+                    <!-- 수정과 삭제를 한 칸(action-cell) 안에서 나란히 배치하여 쉽게 선택하도록 최적화 -->
+                    <td style="text-align:center;">
+                        <div class="action-cell">
+                            <button class="btn-edit" onclick="openEditModal(1779786194118)" title="수정"><i class="fa-regular fa-pen-to-square"></i></button>
+                            <button class="btn-delete" onclick="deleteTask(1779786194118)" title="삭제"><i class="fa-regular fa-trash-can"></i></button>
+                        </div>
+                    </td>
+                </tr><tr class="task-row completed" data-id="1779785977661">
+                    <td style="text-align:center;">-</td>
+                    <td>
+                        <div style="font-weight:bold; font-size:12.5px;">역할분담</div>
+                        <div style="font-size:11px; color:#888; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">설정된 세부 메모 없음</div>
+                    </td>
+                    <td><input type="date" class="inline-input" style="padding:2px; font-size:11px;" value="2026-05-28" onchange="inlineUpdateDate(1779785977661, this.value)"></td>
+                    <!-- 수정과 삭제를 한 칸(action-cell) 안에서 나란히 배치하여 쉽게 선택하도록 최적화 -->
+                    <td style="text-align:center;">
+                        <div class="action-cell">
+                            <button class="btn-edit" onclick="openEditModal(1779785977661)" title="수정"><i class="fa-regular fa-pen-to-square"></i></button>
+                            <button class="btn-delete" onclick="deleteTask(1779785977661)" title="삭제"><i class="fa-regular fa-trash-can"></i></button>
+                        </div>
+                    </td>
+                </tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- <다> 우선순위 B (중요 업무) -->
+        <div class="panel panel-da">
+            <div class="panel-header">
+                <span>&lt;다&gt; 우선순위 B (중요 업무)</span>
+            </div>
+            <div class="panel-body">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 35px; text-align:center;">순위</th>
+                            <th>이름/메모</th>
+                            <th style="width: 90px;">실행일</th>
+                            <th style="width: 65px; text-align:center;">수정/삭제</th>
+                        </tr>
+                    </thead>
+                    <tbody id="da-table-body" ondragover="allowDrop(event)" ondrop="drop(event, &#39;B&#39;)"><tr class="task-row " data-id="1779785973853" draggable="true">
+                    <td style="text-align:center;"><span class="rank-badge">2</span></td>
+                    <td>
+                        <div style="font-weight:bold; font-size:12.5px;">항목</div>
+                        <div style="font-size:11px; color:#888; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">설정된 세부 메모 없음</div>
+                    </td>
+                    <td><input type="date" class="inline-input" style="padding:2px; font-size:11px;" value="2026-05-27" onchange="inlineUpdateDate(1779785973853, this.value)"></td>
+                    <!-- 수정과 삭제를 한 칸(action-cell) 안에서 나란히 배치하여 쉽게 선택하도록 최적화 -->
+                    <td style="text-align:center;">
+                        <div class="action-cell">
+                            <button class="btn-edit" onclick="openEditModal(1779785973853)" title="수정"><i class="fa-regular fa-pen-to-square"></i></button>
+                            <button class="btn-delete" onclick="deleteTask(1779785973853)" title="삭제"><i class="fa-regular fa-trash-can"></i></button>
+                        </div>
+                    </td>
+                </tr><tr class="task-row " data-id="1779785980364" draggable="true">
+                    <td style="text-align:center;"><span class="rank-badge">3</span></td>
+                    <td>
+                        <div style="font-weight:bold; font-size:12.5px;">정리</div>
+                        <div style="font-size:11px; color:#888; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">설정된 세부 메모 없음</div>
+                    </td>
+                    <td><input type="date" class="inline-input" style="padding:2px; font-size:11px;" value="2026-05-27" onchange="inlineUpdateDate(1779785980364, this.value)"></td>
+                    <!-- 수정과 삭제를 한 칸(action-cell) 안에서 나란히 배치하여 쉽게 선택하도록 최적화 -->
+                    <td style="text-align:center;">
+                        <div class="action-cell">
+                            <button class="btn-edit" onclick="openEditModal(1779785980364)" title="수정"><i class="fa-regular fa-pen-to-square"></i></button>
+                            <button class="btn-delete" onclick="deleteTask(1779785980364)" title="삭제"><i class="fa-regular fa-trash-can"></i></button>
+                        </div>
+                    </td>
+                </tr><tr class="task-row " data-id="1779786189362" draggable="true">
+                    <td style="text-align:center;"><span class="rank-badge">4</span></td>
+                    <td>
+                        <div style="font-weight:bold; font-size:12.5px;">추가목록</div>
+                        <div style="font-size:11px; color:#888; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">설정된 세부 메모 없음</div>
+                    </td>
+                    <td><input type="date" class="inline-input" style="padding:2px; font-size:11px;" value="2026-05-27" onchange="inlineUpdateDate(1779786189362, this.value)"></td>
+                    <!-- 수정과 삭제를 한 칸(action-cell) 안에서 나란히 배치하여 쉽게 선택하도록 최적화 -->
+                    <td style="text-align:center;">
+                        <div class="action-cell">
+                            <button class="btn-edit" onclick="openEditModal(1779786189362)" title="수정"><i class="fa-regular fa-pen-to-square"></i></button>
+                            <button class="btn-delete" onclick="deleteTask(1779786189362)" title="삭제"><i class="fa-regular fa-trash-can"></i></button>
+                        </div>
+                    </td>
+                </tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- <라> 우선순위 C (일반 및 일상) -->
+        <div class="panel panel-ra">
+            <div class="panel-header">
+                <span>&lt;라&gt; 우선순위 C (일반 및 일상)</span>
+            </div>
+            <div class="panel-body">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 35px; text-align:center;">순위</th>
+                            <th>이름/메모</th>
+                            <th style="width: 90px;">실행일</th>
+                            <th style="width: 65px; text-align:center;">수정/삭제</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ra-table-body" ondragover="allowDrop(event)" ondrop="drop(event, &#39;C&#39;)"><tr class="task-row " data-id="1779786191937" draggable="true">
+                    <td style="text-align:center;"><span class="rank-badge">2</span></td>
+                    <td>
+                        <div style="font-weight:bold; font-size:12.5px;">설정 해결</div>
+                        <div style="font-size:11px; color:#888; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">설정된 세부 메모 없음</div>
+                    </td>
+                    <td><input type="date" class="inline-input" style="padding:2px; font-size:11px;" value="2026-05-27" onchange="inlineUpdateDate(1779786191937, this.value)"></td>
+                    <!-- 수정과 삭제를 한 칸(action-cell) 안에서 나란히 배치하여 쉽게 선택하도록 최적화 -->
+                    <td style="text-align:center;">
+                        <div class="action-cell">
+                            <button class="btn-edit" onclick="openEditModal(1779786191937)" title="수정"><i class="fa-regular fa-pen-to-square"></i></button>
+                            <button class="btn-delete" onclick="deleteTask(1779786191937)" title="삭제"><i class="fa-regular fa-trash-can"></i></button>
+                        </div>
+                    </td>
+                </tr><tr class="task-row " data-id="1779786201181" draggable="true">
+                    <td style="text-align:center;"><span class="rank-badge">3</span></td>
+                    <td>
+                        <div style="font-weight:bold; font-size:12.5px;">관리</div>
+                        <div style="font-size:11px; color:#888; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">설정된 세부 메모 없음</div>
+                    </td>
+                    <td><input type="date" class="inline-input" style="padding:2px; font-size:11px;" value="2026-05-27" onchange="inlineUpdateDate(1779786201181, this.value)"></td>
+                    <!-- 수정과 삭제를 한 칸(action-cell) 안에서 나란히 배치하여 쉽게 선택하도록 최적화 -->
+                    <td style="text-align:center;">
+                        <div class="action-cell">
+                            <button class="btn-edit" onclick="openEditModal(1779786201181)" title="수정"><i class="fa-regular fa-pen-to-square"></i></button>
+                            <button class="btn-delete" onclick="deleteTask(1779786201181)" title="삭제"><i class="fa-regular fa-trash-can"></i></button>
+                        </div>
+                    </td>
+                </tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- <마> 월간 캘린더 -->
+        <div class="panel panel-ma">
+            <div class="panel-header">
+                <span><i class="fa-solid fa-calendar"></i> &lt;마&gt; 진행 월간 통합 캘린더 타임라인</span>
+                <span id="calendar-month-title" style="font-weight: bold; font-size:15px;">2026년 5월</span>
+            </div>
+            <div class="panel-body">
+                <div class="calendar-grid" id="calendar-grid-body"><div class="calendar-day-head">일</div><div class="calendar-day-head">월</div><div class="calendar-day-head">화</div><div class="calendar-day-head">수</div><div class="calendar-day-head">목</div><div class="calendar-day-head">금</div><div class="calendar-day-head">토</div><div class="calendar-cell other-month"><div class="day-number-box"><span class="day-number">26</span></div></div><div class="calendar-cell other-month"><div class="day-number-box"><span class="day-number">27</span></div></div><div class="calendar-cell other-month"><div class="day-number-box"><span class="day-number">28</span></div></div><div class="calendar-cell other-month"><div class="day-number-box"><span class="day-number">29</span></div></div><div class="calendar-cell other-month"><div class="day-number-box"><span class="day-number">30</span></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">1</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">2</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">3</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">4</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">5</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">6</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">7</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">8</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">9</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">10</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">11</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">12</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">13</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">14</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">15</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">16</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">17</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">18</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">19</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">20</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">21</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">22</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">23</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">24</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">25</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number today-active">26</span></div><div style="display:flex; flex-direction:column;">
+                        <div class="calendar-task-item A ">
+                            <input type="checkbox" onclick="event.stopPropagation(); toggleCompleteState(1779786186199);" style="cursor:pointer; transform:scale(0.9);">
+                            <span style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">A5-할일 정리</span>
+                        </div>
+                    
+                        <div class="calendar-task-item A ">
+                            <input type="checkbox" onclick="event.stopPropagation(); toggleCompleteState(1779786194118);" style="cursor:pointer; transform:scale(0.9);">
+                            <span style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">A6-내용 분별</span>
+                        </div>
+                    </div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">27</span></div><div style="display:flex; flex-direction:column;">
+                        <div class="calendar-task-item A ">
+                            <input type="checkbox" onclick="event.stopPropagation(); toggleCompleteState(1779785970910);" style="cursor:pointer; transform:scale(0.9);">
+                            <span style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">A1-정리파일</span>
+                        </div>
+                    
+                        <div class="calendar-task-item B ">
+                            <input type="checkbox" onclick="event.stopPropagation(); toggleCompleteState(1779785973853);" style="cursor:pointer; transform:scale(0.9);">
+                            <span style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">B2-항목</span>
+                        </div>
+                    
+                        <div class="calendar-task-item B ">
+                            <input type="checkbox" onclick="event.stopPropagation(); toggleCompleteState(1779785980364);" style="cursor:pointer; transform:scale(0.9);">
+                            <span style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">B3-정리</span>
+                        </div>
+                    
+                        <div class="calendar-task-item B ">
+                            <input type="checkbox" onclick="event.stopPropagation(); toggleCompleteState(1779786189362);" style="cursor:pointer; transform:scale(0.9);">
+                            <span style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">B4-추가목록</span>
+                        </div>
+                    
+                        <div class="calendar-task-item C ">
+                            <input type="checkbox" onclick="event.stopPropagation(); toggleCompleteState(1779786191937);" style="cursor:pointer; transform:scale(0.9);">
+                            <span style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">C2-설정 해결</span>
+                        </div>
+                    
+                        <div class="calendar-task-item C ">
+                            <input type="checkbox" onclick="event.stopPropagation(); toggleCompleteState(1779786201181);" style="cursor:pointer; transform:scale(0.9);">
+                            <span style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">C3-관리</span>
+                        </div>
+                    </div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">28</span></div><div style="display:flex; flex-direction:column;">
+                        <div class="calendar-task-item A completed">
+                            <input type="checkbox" checked="" onclick="event.stopPropagation(); toggleCompleteState(1779785977661);" style="cursor:pointer; transform:scale(0.9);">
+                            <span style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">A--역할분담</span>
+                        </div>
+                    </div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">29</span></div><div style="display:flex; flex-direction:column;">
+                        <div class="calendar-task-item A ">
+                            <input type="checkbox" onclick="event.stopPropagation(); toggleCompleteState(1779785972436);" style="cursor:pointer; transform:scale(0.9);">
+                            <span style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">A2-추가</span>
+                        </div>
+                    </div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">30</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell"><div class="day-number-box"><span class="day-number">31</span></div><div style="display:flex; flex-direction:column;"></div></div><div class="calendar-cell other-month"><div class="day-number-box"><span class="day-number">1</span></div></div><div class="calendar-cell other-month"><div class="day-number-box"><span class="day-number">2</span></div></div><div class="calendar-cell other-month"><div class="day-number-box"><span class="day-number">3</span></div></div><div class="calendar-cell other-month"><div class="day-number-box"><span class="day-number">4</span></div></div><div class="calendar-cell other-month"><div class="day-number-box"><span class="day-number">5</span></div></div><div class="calendar-cell other-month"><div class="day-number-box"><span class="day-number">6</span></div></div></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 할 일 수정용 모달 데이터 팝업창 -->
+    <div class="modal" id="edit-modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header"><i class="fa-regular fa-pen-to-square"></i> 항목 상세 속성 정보 변경</div>
+            <div class="modal-body">
+                <input type="hidden" id="edit-id" value="1779785977661">
+                <label>할 일 내용 개정</label>
+                <input type="text" id="edit-content">
+                
+                <label>우선순위 섹션 재조정</label>
+                <select id="edit-priority">
+                    <option value="none">미선택 (가 구역 수집함 배치)</option>
+                    <option value="A">우선순위 A 구역 이동</option>
+                    <option value="B">우선순위 B 구역 이동</option>
+                    <option value="C">우선순위 C 구역 이동</option>
+                </select>
+
+                <label>실행 타깃 날짜</label>
+                <input type="date" id="edit-date">
+
+                <label>세부 식별 메모 내용</label>
+                <textarea id="edit-memo" rows="3" style="resize: none;"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-save" onclick="saveTaskDetails()">적용 및 저장</button>
+                <button class="btn-close" onclick="closeEditModal()">창 닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 노션 캘린더 연동 단계별 폴다운 가이드 모달창 -->
+    <div class="modal" id="notion-modal">
+        <div class="modal-content" style="width: 520px;">
+            <div class="modal-header"><i class="fa-solid fa-circle-info"></i> 노션 캘린더 실시간 연동 스텝 가이드</div>
+            <div class="modal-body">
+                <p style="font-size: 12px; color: #7c6d5d; margin-bottom: 12px;">각 단계를 클릭하시면 상세 지침이 아래로 펼쳐집니다.</p>
+                
+                <div class="accordion-item" onclick="toggleAccordion(this)">
+                    <div class="accordion-header">
+                        <span>1단계: 노션 개발자 사이트에서 연동 토큰 키 발급받기</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                    <div class="accordion-content">
+                        1. <a href="https://developers.notion.com/" target="_blank" style="color:var(--primary-color); font-weight:bold;">노션 개발자 포털</a>에 로그인합니다.<br>
+                        2. <strong>'내 통합(My integrations)'</strong> 메뉴로 이동해 <strong>'+ 새 통합 만들기'</strong>를 누릅니다.<br>
+                        3. 이름에 'Caleb Planner'를 입력하고 승인한 뒤 화면에 나타나는 <code>secret_...</code>으로 시작하는 긴 암호 토큰 키를 복사하여 기록해 둡니다.
+                    </div>
+                </div>
+
+                <div class="accordion-item" onclick="toggleAccordion(this)">
+                    <div class="accordion-header">
+                        <span>2단계: 사용 중인 노션 데이터베이스 표에 연동 권한 부여하기</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                    <div class="accordion-content">
+                        1. 노션 앱을 열고 일정을 기록할 데이터베이스 표 페이지로 이동합니다.<br>
+                        2. 우측 상단의 <strong>점 3개 버튼(...)</strong>을 클릭합니다.<br>
+                        3. 메뉴 하단의 <strong>'연동 추가(Add connections)'</strong> 항목을 찾아서 방금 만든 'Caleb Planner'를 검색하여 연결 허용을 승인합니다.
+                    </div>
+                </div>
+
+                <div class="accordion-item" onclick="toggleAccordion(this)">
+                    <div class="accordion-header">
+                        <span>3단계: 데이터베이스 고유 ID 연동값 주입하기</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                    <div class="accordion-content">
+                        1. 노션 표 페이지의 웹 주소 URL을 확인합니다.<br>
+                        2. <code>notion.so/워크스페이스명/<strong>[이부분이디비아이디]</strong>?v=...</code> 구조에서 물음표(?) 앞쪽의 영문+숫자 조합 32자리 문자열이 DB ID입니다.<br>
+                        3. 아래 입력창에 해당 키값들을 매핑하면 명명규칙 자동 API 인젝션 시스템이 활성화됩니다.
+                    </div>
+                </div>
+
+                <div style="margin-top: 15px; background: #fdfaf2; padding: 12px; border-radius: 4px; border: 1px dashed var(--border-color);">
+                    <label style="margin-top: 0; font-size:11px;">내부 비밀 통합 토큰 (Notion Token)</label>
+                    <input type="password" value="secret_notion_api_connection_key_2026_pass" style="background:#fff;" readonly="">
+                    <label style="font-size:11px;">데이터베이스 ID (Database ID)</label>
+                    <input type="text" value="73e4a91b22c44f9d959bc131a402bc4d" style="background:#fff;" readonly="">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-save" onclick="closeNotionModal()">가이드 숙지 완료</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tasks = JSON.parse(localStorage.getItem('franklin_dashboard_tasks')) || [
+            { id: 1, content: '읽기', priority: 'A', completed: false, date: getTodayStr(), memo: '필독 도서 읽기', order: 1 },
+            { id: 2, content: '장보기', priority: 'A', completed: false, date: getTodayStr(), memo: '과일 및 식자재 마트 구매', order: 2 },
+            { id: 3, content: '컴퓨터 정리', priority: 'A', completed: false, date: getTodayStr(), memo: '다운로드 폴더 비우기', order: 3 },
+            { id: 4, content: '메세지 - 교회들', priority: 'C', completed: false, date: getTodayStr(), memo: '교회 연간 일정 연락망 취합', order: 1 },
+            { id: 5, content: '새로운 무작위 아이디어 예시', priority: 'none', completed: false, date: '', memo: '정렬되지 않은 데이터', order: 0 }
+        ];
+
+        document.getElementById('ga-input-content').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addTaskGa();
+        });
+
+        function getTodayStr() {
+            const d = new Date();
+            let m = '' + (d.getMonth() + 1);
+            let day = '' + d.getDate();
+            const y = d.getFullYear();
+            if (m.length < 2) m = '0' + m;
+            if (day.length < 2) day = '0' + day;
+            return [y, m, day].join('-');
+        }
+
+        function saveState() {
+            localStorage.setItem('franklin_dashboard_tasks', JSON.stringify(tasks));
+            
+        // 패스워드 검증 및 잠금 해제 기능 (원하는 패스워드로 아래 '1234'를 변경하시면 됩니다)
+        function checkPassword() {
+            const pwInput = document.getElementById('dashboard-password').value;
+            const correctPassword = '1234'; // <- 여기에 원하시는 비밀번호를 적으시면 됩니다.
+            
+            if (pwInput === correctPassword) {
+                document.getElementById('lock-screen').style.display = 'none';
+                // 잠금 해제 상태를 세션스토리지에 임시 저장하여 새로고침 시 매번 치는 번거로움 방지 (브라우저 완전히 닫으면 다시 잠김)
+                sessionStorage.setItem('dashboard_unlocked', 'true');
+            } else {
+                const errMsg = document.getElementById('lock-error');
+                errMsg.style.display = 'block';
+                document.getElementById('dashboard-password').value = '';
+                document.getElementById('dashboard-password').focus();
+            }
+        }
+
+        // 페이지 로드 시 잠금 상태 확인
+        window.addEventListener('DOMContentLoaded', () => {
+            if (sessionStorage.getItem('dashboard_unlocked') === 'true') {
+                document.getElementById('lock-screen').style.display = 'none';
+            }
+        });
+
+        renderDashboard();
+        }
+
+        function addTaskGa() {
+            const input = document.getElementById('ga-input-content');
+            const val = input.value.trim();
+            if (!val) return;
+
+            tasks.push({
+                id: Date.now(),
+                content: val,
+                priority: 'none',
+                completed: false,
+                date: '',
+                memo: '',
+                order: 0
+            });
+            input.value = '';
+            saveState();
+        }
+
+        function reassignPriority(id, prio) {
+            const t = tasks.find(x => x.id === id);
+            if (t) {
+                t.priority = prio;
+                if (prio !== 'none') {
+                    const sameGroup = tasks.filter(x => x.priority === prio && !x.completed);
+                    t.order = sameGroup.length + 1;
+                } else {
+                    t.order = 0;
+                }
+                saveState();
+            }
+        }
+
+        function inlineUpdateMemo(id, text) {
+            const t = tasks.find(x => x.id === id);
+            if (t) {
+                t.memo = text;
+                localStorage.setItem('franklin_dashboard_tasks', JSON.stringify(tasks));
+                renderBa();
+                renderCalendar();
+            }
+        }
+
+        function inlineUpdateDate(id, dVal) {
+            const t = tasks.find(x => x.id === id);
+            if (t) {
+                t.date = dVal;
+                saveState();
+            }
+        }
+
+        function deleteTask(id) {
+            if(confirm("해당 할 일 항목을 대시보드에서 영구히 삭제하시겠습니까?")) {
+                const targetTask = tasks.find(x => x.id === id);
+                const oldPrio = targetTask ? targetTask.priority : 'none';
+                tasks = tasks.filter(x => x.id !== id);
+                rebalanceOrderIndices(oldPrio);
+                saveState();
+            }
+        }
+
+        function toggleCompleteState(id) {
+            const t = tasks.find(x => x.id === id);
+            if (t) {
+                t.completed = !t.completed;
+                rebalanceOrderIndices(t.priority);
+                saveState();
+            }
+        }
+
+        function rebalanceOrderIndices(prio) {
+            if (prio === 'none') return;
+            const actives = tasks.filter(x => x.priority === prio && !x.completed).sort((a,b) => a.order - b.order);
+            actives.forEach((t, i) => { t.order = i + 1; });
+        }
+
+        function openEditModal(id) {
+            const t = tasks.find(x => x.id === id);
+            if (!t) return;
+            document.getElementById('edit-id').value = t.id;
+            document.getElementById('edit-content').value = t.content;
+            document.getElementById('edit-priority').value = t.priority;
+            document.getElementById('edit-date').value = t.date;
+            document.getElementById('edit-memo').value = t.memo;
+            document.getElementById('edit-modal').style.display = 'flex';
+        }
+
+        function closeEditModal() { document.getElementById('edit-modal').style.display = 'none'; }
+
+        function saveTaskDetails() {
+            const id = parseInt(document.getElementById('edit-id').value);
+            const t = tasks.find(x => x.id === id);
+            if (t) {
+                const oldP = t.priority;
+                const newP = document.getElementById('edit-priority').value;
+
+                t.content = document.getElementById('edit-content').value;
+                t.priority = newP;
+                t.date = document.getElementById('edit-date').value;
+                t.memo = document.getElementById('edit-memo').value;
+
+                if (oldP !== newP) {
+                    rebalanceOrderIndices(oldP);
+                    if (newP !== 'none') {
+                        const actives = tasks.filter(x => x.priority === newP && !x.completed);
+                        t.order = actives.length + 1;
+                    } else {
+                        t.order = 0;
+                    }
+                }
+                closeEditModal();
+                saveState();
+            }
+        }
+
+        function toggleAccordion(element) {
+            const allItems = document.querySelectorAll('.accordion-item');
+            const isActive = element.classList.contains('active');
+            allItems.forEach(item => item.classList.remove('active'));
+            if (!isActive) {
+                element.classList.add('active');
+            }
+        }
+
+        
+        
+
+        let dragSrcId = null;
+        function dragStart(e, id) { dragSrcId = id; e.currentTarget.classList.add('dragging'); }
+        function dragEnd(e) { e.currentTarget.classList.remove('dragging'); }
+        function allowDrop(e) { e.preventDefault(); }
+        function drop(e, targetPrio) {
+            e.preventDefault();
+            const srcTask = tasks.find(x => x.id === dragSrcId);
+            if (!srcTask) return;
+
+            if (srcTask.priority !== targetPrio) {
+                const oldP = srcTask.priority;
+                srcTask.priority = targetPrio;
+                rebalanceOrderIndices(oldP);
+                const targets = tasks.filter(x => x.priority === targetPrio && !x.completed);
+                srcTask.order = targets.length + 1;
+                saveState();
+                return;
+            }
+
+            const trTarget = e.target.closest('.task-row');
+            if (!trTarget) return;
+            const targetId = parseInt(trTarget.getAttribute('data-id'));
+            const targetTask = tasks.find(x => x.id === targetId);
+            if (!targetTask || targetId === dragSrcId) return;
+
+            const sOrder = srcTask.order;
+            const tOrder = targetTask.order;
+            const group = tasks.filter(x => x.priority === targetPrio && !x.completed);
+
+            if (sOrder < tOrder) {
+                group.forEach(x => { if (x.order > sOrder && x.order <= tOrder) x.order--; });
+            } else {
+                group.forEach(x => { if (x.order >= tOrder && x.order < sOrder) x.order++; });
+            }
+            srcTask.order = tOrder;
+            rebalanceOrderIndices(targetPrio);
+            saveState();
+        }
+
+        
+        function exportToGoogleCalendar(id) {
+            const t = tasks.find(x => x.id === id);
+            if (!t) return;
+            if (!t.date) {
+                alert("구글 캘린더에 연동하려면 먼저 날짜를 지정해 주셔야 합니다.");
+                return;
+            }
+            
+            const baseDateStr = t.date.replace(/-/g, '');
+            const dateObj = new Date(t.date);
+            dateObj.setDate(dateObj.getDate() + 1);
+            const nextYear = dateObj.getFullYear();
+            const nextMonth = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const nextDay = String(dateObj.getDate()).padStart(2, '0');
+            const endDateStr = `${nextYear}${nextMonth}${nextDay}`;
+            
+            const title = encodeURIComponent(`[${t.priority}${t.order || ''}] ${t.content}`);
+            const details = encodeURIComponent(t.memo || '설정된 세부 메모 없음');
+            
+            const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}&dates=${baseDateStr}/${endDateStr}`;
+            window.open(gcalUrl, '_blank');
+        }
+
+        function renderDashboard() {
+            renderGaBox();
+            renderPrioBox('A', 'na-table-body');
+            renderPrioBox('B', 'da-table-body');
+            renderPrioBox('C', 'ra-table-body');
+            renderBa();
+            renderCalendar();
+        }
+
+        function renderGaBox() {
+            const tbody = document.getElementById('ga-table-body');
+            tbody.innerHTML = '';
+            const list = tasks.filter(x => x.priority === 'none');
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#bbb; padding:12px;">수집함이 비어있습니다.</td></tr>`;
+                return;
+            }
+            list.forEach(t => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${t.content}</strong></td>
+                    <td><input type="text" class="inline-input" placeholder="메모 수기 입력..." value="${t.memo||''}" onchange="inlineUpdateMemo(${t.id}, this.value)"></td>
+                    <td>
+                        <select class="inline-select" onchange="reassignPriority(${t.id}, this.value)">
+                            <option value="none" selected>미선택</option>
+                            <option value="A">우선순위 A</option>
+                            <option value="B">우선순위 B</option>
+                            <option value="C">우선순위 C</option>
+                        </select>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderPrioBox(prio, bodyId) {
+            const tbody = document.getElementById(bodyId);
+            tbody.innerHTML = '';
+            const actives = tasks.filter(x => x.priority === prio && !x.completed).sort((a,b) => a.order - b.order);
+            const completeds = tasks.filter(x => x.priority === prio && x.completed);
+            const total = [...actives, ...completeds];
+
+            if (total.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#bbb; padding:15px;">할당된 업무 내역이 없습니다.</td></tr>`;
+                return;
+            }
+
+            total.forEach(t => {
+                const tr = document.createElement('tr');
+                tr.className = `task-row ${t.completed?'completed':''}`;
+                tr.setAttribute('data-id', t.id);
+                if (!t.completed) {
+                    tr.draggable = true;
+                    tr.addEventListener('dragstart', (e) => dragStart(e, t.id));
+                    tr.addEventListener('dragend', dragEnd);
+                }
+                const numView = t.completed ? '-' : `<span class="rank-badge">${t.order}</span>`;
+                tr.innerHTML = `
+                    <td style="text-align:center;">${numView}</td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <input type="checkbox" ${t.completed ? 'checked' : ''} onclick="event.stopPropagation(); toggleCompleteState(${t.id});" style="cursor: pointer; transform: scale(1.1); flex-shrink: 0;">
+                            <div style="display: flex; flex-direction: column; justify-content: center; min-width: 0;">
+                                <div style="font-weight:bold; font-size:12.5px; line-height: 1.2;">${t.content}</div>
+                                <div style="font-size:11px; color:#888; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top: 3px;">${t.memo||'설정된 세부 메모 없음'}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><input type="date" class="inline-input" style="padding:2px; font-size:11px;" value="${t.date||''}" onchange="inlineUpdateDate(${t.id}, this.value)"></td>
+                    <!-- 수정과 삭제를 한 칸(action-cell) 안에서 나란히 배치하여 쉽게 선택하도록 최적화 -->
+                    <td style="text-align:center;">
+                        <div class="action-cell">
+                            <button class="btn-gcal" onclick="exportToGoogleCalendar(${t.id})" title="구글 캘린더로 내보내기" style="background: none; border: none; color: #4285F4; cursor: pointer; font-size: 13px; padding: 2px 4px;"><i class="fa-brands fa-google"></i></button>
+                            <button class="btn-edit" onclick="openEditModal(${t.id})" title="수정"><i class="fa-regular fa-pen-to-square"></i></button>
+                            <button class="btn-delete" onclick="deleteTask(${t.id})" title="삭제"><i class="fa-regular fa-trash-can"></i></button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderBa() {
+            const colA = document.getElementById('ba-column-A');
+            const colB = document.getElementById('ba-column-B');
+            const colC = document.getElementById('ba-column-C');
+
+            colA.innerHTML = ''; colB.innerHTML = ''; colC.innerHTML = '';
+
+            const targetTasks = tasks.filter(x => x.priority !== 'none' && !x.completed && x.date !== '');
+
+            const groupA = targetTasks.filter(x => x.priority === 'A').sort((a,b) => a.order - b.order);
+            const groupB = targetTasks.filter(x => x.priority === 'B').sort((a,b) => a.order - b.order);
+            const groupC = targetTasks.filter(x => x.priority === 'C').sort((a,b) => a.order - b.order);
+
+            if(groupA.length === 0) colA.innerHTML = `<div class="ba-empty">항목 없음</div>`;
+            else {
+                groupA.forEach(t => {
+                    colA.innerHTML += `<div class="ba-item"><span class="ba-badge A">A${t.order}</span> <span>${t.content}</span></div>`;
+                });
+            }
+
+            if(groupB.length === 0) colB.innerHTML = `<div class="ba-empty">항목 없음</div>`;
+            else {
+                groupB.forEach(t => {
+                    colB.innerHTML += `<div class="ba-item"><span class="ba-badge B">B${t.order}</span> <span>${t.content}</span></div>`;
+                });
+            }
+
+            if(groupC.length === 0) colC.innerHTML = `<div class="ba-empty">항목 없음</div>`;
+            else {
+                groupC.forEach(t => {
+                    colC.innerHTML += `<div class="ba-item"><span class="ba-badge C">C${t.order}</span> <span>${t.content}</span></div>`;
+                });
+            }
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid-body');
+            grid.innerHTML = '';
+            const t = new Date();
+            const y = t.getFullYear();
+            const m = t.getMonth();
+
+            document.getElementById('calendar-month-title').innerText = `${y}년 ${m + 1}월`;
+
+            const days = ['일', '월', '화', '수', '목', '금', '토'];
+            days.forEach(d => {
+                const h = document.createElement('div');
+                h.className = 'calendar-day-head';
+                h.innerText = d;
+                grid.appendChild(h);
+            });
+
+            const firstDayIdx = new Date(y, m, 1).getDay();
+            const lastDate = new Date(y, m + 1, 0).getDate();
+            const prevLastDate = new Date(y, m, 0).getDate();
+
+            for (let i = firstDayIdx - 1; i >= 0; i--) {
+                const cell = document.createElement('div');
+                cell.className = 'calendar-cell other-month';
+                cell.innerHTML = `<div class="day-number-box"><span class="day-number">${prevLastDate - i}</span></div>`;
+                grid.appendChild(cell);
+            }
+
+            for (let day = 1; day <= lastDate; day++) {
+                const cell = document.createElement('div');
+                cell.className = 'calendar-cell';
+
+                const mStr = String(m + 1).padStart(2, '0');
+                const dStr = String(day).padStart(2, '0');
+                const dateStringKey = `${y}-${mStr}-${dStr}`;
+
+                const isToday = (day === t.getDate() && m === t.getMonth() && y === t.getFullYear());
+                const numMark = isToday ? `<span class="day-number today-active">${day}</span>` : `<span class="day-number">${day}</span>`;
+                
+                let htmlBuffer = `<div class="day-number-box">${numMark}</div><div style="display:flex; flex-direction:column;">`;
+
+                const currentDayTasks = tasks.filter(x => x.priority !== 'none' && x.date === dateStringKey);
+                currentDayTasks.forEach(task => {
+                    const labelName = `${task.priority}${task.completed ? '-' : task.order}-${task.content}`;
+                    htmlBuffer += `
+                        <div class="calendar-task-item ${task.priority} ${task.completed ? 'completed' : ''}" style="display:flex; align-items:center; justify-content:space-between; gap:2px; padding: 2px 4px;">
+                            <div style="display:flex; align-items:center; gap:3px; min-width:0; flex:1;">
+                                <input type="checkbox" ${task.completed ? 'checked' : ''} onclick="event.stopPropagation(); toggleCompleteState(${task.id});" style="cursor:pointer; transform:scale(0.85); flex-shrink:0;">
+                                <span style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; flex:1;">${labelName}</span>
+                            </div>
+                            <button onclick="event.stopPropagation(); exportToGoogleCalendar(${task.id});" title="구글 캘린더 등록" style="background:none; border:none; color:#4285F4; cursor:pointer; font-size:10px; padding:0 2px; flex-shrink:0; display:flex; align-items:center;"><i class="fa-brands fa-google"></i></button>
+                        </div>
+                    `;
+                });
+
+                htmlBuffer += `</div>`;
+                cell.innerHTML = htmlBuffer;
+                grid.appendChild(cell);
+            }
+
+            const fillCells = firstDayIdx + lastDate;
+            const nextEmpty = fillCells % 7 === 0 ? 0 : 7 - (fillCells % 7);
+            for (let i = 1; i <= nextEmpty; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'calendar-cell other-month';
+                cell.innerHTML = `<div class="day-number-box"><span class="day-number">${i}</span></div>`;
+                grid.appendChild(cell);
+            }
+        }
+
+        
+        // 패스워드 검증 및 잠금 해제 기능 (원하는 패스워드로 아래 '1234'를 변경하시면 됩니다)
+        function checkPassword() {
+            const pwInput = document.getElementById('dashboard-password').value;
+            const correctPassword = '1234'; // <- 여기에 원하시는 비밀번호를 적으시면 됩니다.
+            
+            if (pwInput === correctPassword) {
+                document.getElementById('lock-screen').style.display = 'none';
+                // 잠금 해제 상태를 세션스토리지에 임시 저장하여 새로고침 시 매번 치는 번거로움 방지 (브라우저 완전히 닫으면 다시 잠김)
+                sessionStorage.setItem('dashboard_unlocked', 'true');
+            } else {
+                const errMsg = document.getElementById('lock-error');
+                errMsg.style.display = 'block';
+                document.getElementById('dashboard-password').value = '';
+                document.getElementById('dashboard-password').focus();
+            }
+        }
+
+        // 페이지 로드 시 잠금 상태 확인
+        window.addEventListener('DOMContentLoaded', () => {
+            if (sessionStorage.getItem('dashboard_unlocked') === 'true') {
+                document.getElementById('lock-screen').style.display = 'none';
+            }
+        });
+
+        renderDashboard();
+    </script>
+
+
+</body></html>
